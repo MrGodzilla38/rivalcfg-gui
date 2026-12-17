@@ -2,6 +2,7 @@
 <img width="1291" height="750" alt="image" src="https://github.com/user-attachments/assets/98d0daf0-7061-481e-a4a7-ab4bcfa5f7a6" />
 
 A Linux desktop configuration tool for SteelSeries mice (via the `rivalcfg` CLI).
+I will build this project from scratch in my free time.
 
 ## Features
 
