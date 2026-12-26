@@ -24,6 +24,8 @@ override_dh_auto_install:
 	install -Dm644 assets/pencil.svg debian/rivalcfg-gui/usr/share/rivalcfg-gui/assets/pencil.svg
 	install -Dm644 assets/trash.svg debian/rivalcfg-gui/usr/share/rivalcfg-gui/assets/trash.svg
 
+	cp -r src debian/rivalcfg-gui/usr/share/rivalcfg-gui/
+
 	# Install locale files
 	for lang_dir in locales/*/LC_MESSAGES; do \
 		lang_code=$$(echo "$$lang_dir" | cut -d/ -f2); \

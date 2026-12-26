@@ -1,0 +1,3 @@
+"""RivalCFG GUI."""
+
+

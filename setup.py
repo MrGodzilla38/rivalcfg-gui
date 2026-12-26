@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-from setuptools import setup
+from setuptools import find_packages, setup
 
 setup(
     name="rivalcfg-gui",
@@ -10,7 +9,8 @@ setup(
     author_email="oyunustasigodzilla@gmail.com",
     url="https://github.com/MrGodzilla38/rivalcfg-gui",
     license="GPL-3.0-or-later",
-    py_modules=["rivalcfg_gui"],
+    package_dir={"rivalcfg_gui": "src"},
+    packages=["rivalcfg_gui"] + ["rivalcfg_gui." + p for p in find_packages("src")],
     python_requires=">=3.10",
     install_requires=[
         "evdev>=1.7.1",
