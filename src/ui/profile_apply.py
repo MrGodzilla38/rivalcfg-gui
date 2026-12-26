@@ -45,69 +45,68 @@ def apply_profile_to_ui(profile):
         if "redraw_buttons" in app_state:
             app_state["redraw_buttons"]()
 
-    if "macro_enabled" in profile:
-        app_state["settings"]["macro_cps"] = profile.get("macro_cps", 10)
-        app_state["settings"]["macro_trigger_key"] = profile.get("macro_trigger_key", "f6")
-        app_state["settings"]["macro_toggle_key"] = profile.get("macro_toggle_key", "")
-        app_state["settings"]["macro_mode"] = profile.get("macro_mode", "toggle")
-        app_state["settings"]["macro_button"] = profile.get("macro_button", "left")
-        sp = app_state.get("macro_cps_spin")
-        if sp:
-            sp.set_value(profile.get("macro_cps", 10))
-        kd = app_state.get("macro_key_display")
-        if kd:
-            val = profile.get("macro_trigger_key", "f6")
-            if val.startswith("kc:"):
-                parts = val.split(":", 2)
-                key_name = parts[2] if len(parts) > 2 else ""
-                kd.set_text(key_name.upper() if key_name else f"Key {parts[1]}")
+    app_state["settings"]["macro_cps"] = profile.get("macro_cps", 10)
+    app_state["settings"]["macro_trigger_key"] = profile.get("macro_trigger_key", "f6")
+    app_state["settings"]["macro_toggle_key"] = profile.get("macro_toggle_key", "")
+    app_state["settings"]["macro_mode"] = profile.get("macro_mode", "toggle")
+    app_state["settings"]["macro_button"] = profile.get("macro_button", "left")
+    sp = app_state.get("macro_cps_spin")
+    if sp:
+        sp.set_value(profile.get("macro_cps", 10))
+    kd = app_state.get("macro_key_display")
+    if kd:
+        val = profile.get("macro_trigger_key", "f6")
+        if val.startswith("kc:"):
+            parts = val.split(":", 2)
+            key_name = parts[2] if len(parts) > 2 else ""
+            kd.set_text(key_name.upper() if key_name else f"Key {parts[1]}")
+        else:
+            kd.set_text(val.upper())
+    td = app_state.get("macro_toggle_display")
+    if td:
+        toggle_val = profile.get("macro_toggle_key", "")
+        display_names = {
+            "enter": "Enter", "space": "Space", "tab": "Tab",
+            "backspace": "Backspace", "delete": "Delete",
+            "shift": "Shift", "ctrl": "Ctrl", "alt": "Alt", "cmd": "Super",
+            "up": "↑ Up", "down": "↓ Down", "left": "← Left", "right": "→ Right",
+            "home": "Home", "end": "End", "page_up": "Pg Up", "page_down": "Pg Dn",
+            "caps_lock": "Caps Lock", "num_lock": "Num Lock",
+            "insert": "Insert", "menu": "Menu", "pause": "Pause",
+            "print_screen": "PrtSc", "scroll_lock": "Scroll Lock",
+        }
+        if toggle_val.startswith("kc:"):
+            parts = toggle_val.split(":", 2)
+            name_part = parts[2] if len(parts) > 2 else ""
+            if "+" in name_part:
+                names = name_part.split("+")
+                display = " + ".join(display_names.get(n, n.upper()) for n in names)
+            elif name_part:
+                display = display_names.get(name_part, name_part.upper())
             else:
-                kd.set_text(val.upper())
-        td = app_state.get("macro_toggle_display")
-        if td:
-            toggle_val = profile.get("macro_toggle_key", "")
-            display_names = {
-                "enter": "Enter", "space": "Space", "tab": "Tab",
-                "backspace": "Backspace", "delete": "Delete",
-                "shift": "Shift", "ctrl": "Ctrl", "alt": "Alt", "cmd": "Super",
-                "up": "↑ Up", "down": "↓ Down", "left": "← Left", "right": "→ Right",
-                "home": "Home", "end": "End", "page_up": "Pg Up", "page_down": "Pg Dn",
-                "caps_lock": "Caps Lock", "num_lock": "Num Lock",
-                "insert": "Insert", "menu": "Menu", "pause": "Pause",
-                "print_screen": "PrtSc", "scroll_lock": "Scroll Lock",
-            }
-            if toggle_val.startswith("kc:"):
-                parts = toggle_val.split(":", 2)
-                name_part = parts[2] if len(parts) > 2 else ""
-                if "+" in name_part:
-                    names = name_part.split("+")
-                    display = " + ".join(display_names.get(n, n.upper()) for n in names)
-                elif name_part:
-                    display = display_names.get(name_part, name_part.upper())
-                else:
-                    display = f"Key {parts[1]}"
-                td.set_text(_("Shortcut: ") + display)
-            elif toggle_val.startswith("mouse_"):
-                td.set_text(_("Shortcut: Mouse ") + toggle_val.replace("mouse_", "").title())
-            elif toggle_val:
-                td.set_text(_("Shortcut: ") + toggle_val.upper())
-            else:
-                td.set_text(_("Shortcut: Not set"))
-        engine = app_state.get("macro_engine")
-        toggle_cb = app_state.get("on_toggle_macro")
-        if engine and toggle_cb:
-            engine.stop_toggle_listener()
-            toggle_key = app_state["settings"].get("macro_toggle_key", "")
-            if toggle_key:
-                engine.start_toggle_listener(toggle_key, toggle_cb)
-        mc = app_state.get("macro_mode_combo")
-        if mc:
-            mc.set_active(0 if profile.get("macro_mode", "toggle") == "toggle" else 1)
-        bc = app_state.get("macro_btn_combo")
-        if bc:
-            bvals = ["left", "right", "middle"]
-            bv = profile.get("macro_button", "left")
-            bc.set_active(bvals.index(bv) if bv in bvals else 0)
+                display = f"Key {parts[1]}"
+            td.set_text(_("Shortcut: ") + display)
+        elif toggle_val.startswith("mouse_"):
+            td.set_text(_("Shortcut: Mouse ") + toggle_val.replace("mouse_", "").title())
+        elif toggle_val:
+            td.set_text(_("Shortcut: ") + toggle_val.upper())
+        else:
+            td.set_text(_("Shortcut: Not set"))
+    engine = app_state.get("macro_engine")
+    toggle_cb = app_state.get("on_toggle_macro")
+    if engine and toggle_cb:
+        engine.stop_toggle_listener()
+        toggle_key = app_state["settings"].get("macro_toggle_key", "")
+        if toggle_key:
+            engine.start_toggle_listener(toggle_key, toggle_cb)
+    mc = app_state.get("macro_mode_combo")
+    if mc:
+        mc.set_active(0 if profile.get("macro_mode", "toggle") == "toggle" else 1)
+    bc = app_state.get("macro_btn_combo")
+    if bc:
+        bvals = ["left", "right", "middle"]
+        bv = profile.get("macro_button", "left")
+        bc.set_active(bvals.index(bv) if bv in bvals else 0)
 
     app_state["_loading_profile"] = False
 

@@ -45,6 +45,8 @@ def load_settings():
 
 def save_settings():
     """Save current settings to JSON file."""
+    if app_state.get("_loading_profile"):
+        return
     try:
         os.makedirs(SETTINGS_DIR, exist_ok=True)
         to_save = {k: v for k, v in app_state["settings"].items() if k != "macro_enabled"}

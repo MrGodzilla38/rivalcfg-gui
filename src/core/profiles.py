@@ -76,6 +76,8 @@ def rename_profile_file(old_name, new_name):
 
 
 def save_active_profile():
+    if app_state.get("_loading_profile"):
+        return
     name = app_state.get("settings", {}).get("active_profile", "Default")
     if name:
         save_profile(name)
